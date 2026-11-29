@@ -1,0 +1,404 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خدي نفسك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(10, 6, 9, 0.62), rgba(10, 6, 9, 0.82)),
+        url("1.jpg") center center / cover no-repeat fixed;
+      color: #fff1f5;
+      font-family: 'Amiri', Georgia, serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 12px 32px;
+      gap: 14px;
+      overflow-x: hidden;
+    }
+
+    /* شاشة كلمة السر */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background:
+        radial-gradient(circle at top, rgba(45, 18, 30, 0.92), rgba(10, 6, 9, 0.97)),
+        url("1.jpg") center center / cover no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 370px;
+      background: rgba(24, 12, 18, 0.86);
+      border: 1px solid rgba(255, 182, 203, 0.35);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+    }
+
+    .lock-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+      color: #ffe3ec;
+    }
+
+    .lock-sub {
+      font-size: 1.05rem;
+      color: #dfb8c5;
+      margin-bottom: 18px;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 182, 203, 0.35);
+      background: rgba(12, 6, 9, 0.8);
+      color: #fff5f8;
+      font-family: inherit;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 3px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .lock-input:focus {
+      border-color: #ff94b6;
+    }
+
+    .lock-btn {
+      width: 100%;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #c9567d, #8f3253);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .lock-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .lock-error {
+      min-height: 24px;
+      margin-top: 10px;
+      font-size: 0.98rem;
+      color: #ff8aa8;
+    }
+
+    /* المحتوى الرئيسي بعد الفتح */
+    .main-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .main-content.unlocked {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .music-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      background: rgba(24, 12, 18, 0.85);
+      color: #ffe6ee;
+      border: 1px solid rgba(255, 182, 203, 0.45);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: 'Amiri', serif;
+      font-size: 0.98rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, background 0.2s ease;
+      display: none;
+    }
+
+    .music-btn.visible {
+      display: inline-block;
+    }
+
+    .music-btn:hover {
+      background: rgba(45, 20, 33, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .frame-container {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.75);
+    }
+
+    .frame-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* المساحة الداخلية للبرواز بعد تهدئة الخلفية وجعلها داكنة ناعمة */
+    .poem-area {
+      position: absolute;
+      top: 16.5%;
+      left: 17.5%;
+      width: 65%;
+      height: 67%;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: rgba(16, 8, 12, 0.72);
+      backdrop-filter: blur(3px);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .poem-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    .poem-text-wrap {
+      width: 100%;
+      text-align: center;
+      font-size: clamp(0.84rem, 2.55vw, 1.08rem);
+      line-height: 1.72;
+      font-weight: 700;
+      color: #fff1f5;
+      white-space: pre-line;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: #ff9ebe;
+      margin-right: 3px;
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+
+    .replay-btn {
+      background: rgba(255, 182, 203, 0.2);
+      color: #fff2f6;
+      border: 1px solid rgba(255, 182, 203, 0.45);
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-family: 'Amiri', serif;
+      font-size: 1.05rem;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s ease;
+    }
+
+    .replay-btn.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .replay-btn:hover {
+      background: rgba(255, 182, 203, 0.34);
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة كلمة السر -->
+  <section class="lock-screen" id="lock-screen">
+    <div class="lock-card">
+      <h1 class="lock-title">أهلاً بكِ</h1>
+      <p class="lock-sub">اكتبي كلمة السر لفتح الصفحة</p>
+      <input
+        type="password"
+        class="lock-input"
+        id="pass-input"
+        placeholder="•••••••"
+        autocomplete="off"
+        onkeydown="if(event.key==='Enter') checkPassword()"
+      />
+      <button class="lock-btn" onclick="checkPassword()">دخول</button>
+      <p class="lock-error" id="lock-error"></p>
+    </div>
+  </section>
+
+  <!-- المحتوى الرئيسي -->
+  <audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
+  <button class="music-btn" id="music-btn" onclick="toggleMusic()">♪ تشغيل الموسيقى</button>
+
+  <main class="main-content" id="main-content">
+    <div class="frame-container">
+      <img class="frame-img" src="0.jpg" alt="برواز" />
+      <div class="poem-area" id="poem-area">
+        <div class="poem-text-wrap">
+          <span id="poem-text"></span><span class="cursor" id="cursor"></span>
+        </div>
+      </div>
+    </div>
+
+    <button class="replay-btn" id="replay-btn" onclick="startTyping()">إعادة قراءة القصيدة ↺</button>
+  </main>
+
+  <script>
+    const CORRECT_PASSWORD = "1792007";
+
+    const poem = `خُذي نَفَسًا عميقًا، فالتعبُ يمضي
+وما جئتِ إلى الدنيا لتُرهقَكِ الكُتبُ
+أرى في عينيكِ نورًا لا ينطفئ
+وإن أثقلَ يومَكِ السهرُ والتّعَبُ
+
+لا تظنّي أنَّ قيمةَ قلبكِ في ورقةٍ
+أو في سطورٍ تزدحمُ وتَصعُبُ
+أنتِ أجملُ مما يُكتبُ في الكتبِ
+وأرقُّ من كلِّ ما يُدرَسُ ويُطلَبُ
+
+ارفقي بنفسكِ قليلًا، فالعقلُ يملُّ
+والروحُ تحتاجُ حضنًا دافئًا يَستَقرِبُ
+إن ضاقَ عليكِ الطريقُ وطالَ السعيُ
+فأنا هنا، ظلكِ الذي لا يَغيبُ
+
+ارتاحي الآن، فغدًا يومٌ جديدٌ
+وكلُّ تعبٍ يزولُ ما دامَ قلبُكِ يَطيبُ
+ما دمتُ معكِ، فلن يكسركِ همٌّ
+ولا يَغلبكِ حُزنٌ ما دمتُ لكِ قريبُ`;
+
+    const lockScreen = document.getElementById("lock-screen");
+    const passInput = document.getElementById("pass-input");
+    const lockError = document.getElementById("lock-error");
+    const mainContent = document.getElementById("main-content");
+    const textEl = document.getElementById("poem-text");
+    const areaEl = document.getElementById("poem-area");
+    const replayBtn = document.getElementById("replay-btn");
+    const audioEl = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-btn");
+
+    let timer = null;
+    let isPlayingMusic = false;
+
+    function updateMusicButton() {
+      musicBtn.textContent = isPlayingMusic ? "❚❚ إيقاف الموسيقى" : "♪ تشغيل الموسيقى";
+    }
+
+    function playMusic() {
+      audioEl.play().then(() => {
+        isPlayingMusic = true;
+        updateMusicButton();
+      }).catch(() => {});
+    }
+
+    function toggleMusic(event) {
+      if (event) event.stopPropagation();
+      if (audioEl.paused) {
+        playMusic();
+      } else {
+        audioEl.pause();
+        isPlayingMusic = false;
+        updateMusicButton();
+      }
+    }
+
+    document.addEventListener("pointerdown", function autoPlayOnce() {
+      if (!isPlayingMusic && mainContent.classList.contains("unlocked")) {
+        playMusic();
+      }
+      document.removeEventListener("pointerdown", autoPlayOnce);
+    });
+
+    function startTyping() {
+      clearTimeout(timer);
+      textEl.textContent = "";
+      areaEl.scrollTop = 0;
+      replayBtn.classList.remove("show");
+
+      let i = 0;
+      function typeNext() {
+        if (i < poem.length) {
+          const char = poem.charAt(i);
+          textEl.textContent += char;
+          i++;
+          areaEl.scrollTop = areaEl.scrollHeight;
+          const delay = char === "\n" ? 260 : 45;
+          timer = setTimeout(typeNext, delay);
+        } else {
+          replayBtn.classList.add("show");
+        }
+      }
+
+      typeNext();
+    }
+
+    function checkPassword() {
+      const entered = passInput.value.trim();
+      if (entered === CORRECT_PASSWORD) {
+        lockError.textContent = "";
+        lockScreen.classList.add("hidden");
+        mainContent.classList.add("unlocked");
+        musicBtn.classList.add("visible");
+        startTyping();
+        playMusic();
+      } else {
+        lockError.textContent = "كلمة السر غير صحيحة، حاولي مرة أخرى";
+        passInput.value = "";
+        passInput.focus();
+      }
+    }
+  </script>
+
+</body>
+</html>
